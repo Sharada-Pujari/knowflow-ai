@@ -33,9 +33,13 @@ export async function api(path, options = {}) {
   }
   if (!response.ok) {
     const detail = data && data.detail;
-    const message = typeof detail === "string" ? detail : "Request failed";
+    let message = "Request failed";
+    if (typeof detail === "string") message = detail;
+    else if (detail && typeof detail.message === "string") message = detail.message;
+    else if (Array.isArray(detail)) message = detail.map((item) => item.msg).filter(Boolean).join(" ") || message;
     const error = new Error(message);
     error.status = response.status;
+    error.detail = detail;
     throw error;
   }
   return data;

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: knowflow
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: EMBEDDING_BACKEND
+        value: hashing
+      - key: RERANK_ENABLED
+        value: "false"
+      - key: QDRANT_MODE
+        value: memory
+      - key: DATABASE_URL
+        value: sqlite:////tmp/knowflow/knowflow.db
+      - key: DATA_DIR
+        value: /tmp/knowflow

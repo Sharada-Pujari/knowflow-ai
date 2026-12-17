@@ -2,11 +2,17 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { api, clearToken, getToken } from "./api";
 import Shell from "./components/Shell";
+import AdminHome from "./pages/AdminHome";
 import Analytics from "./pages/Analytics";
 import Ask from "./pages/Ask";
 import Documents from "./pages/Documents";
 import History from "./pages/History";
 import Login from "./pages/Login";
+import People from "./pages/People";
+
+function homeFor(user) {
+  return user.role === "admin" ? "/admin" : "/";
+}
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -37,12 +43,14 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" /> : <Login onSuccess={setUser} />} />
+      <Route path="/login" element={user ? <Navigate to={homeFor(user)} /> : <Login onSuccess={setUser} />} />
       <Route element={user ? <Shell user={user} onLogout={logout} /> : <Navigate to="/login" />}>
         <Route path="/" element={<Ask />} />
-        <Route path="/documents" element={<Documents user={user} />} />
-        <Route path="/analytics" element={<Analytics />} />
         <Route path="/history" element={<History />} />
+        <Route path="/admin" element={user?.role === "admin" ? <AdminHome /> : <Navigate to="/" />} />
+        <Route path="/documents" element={user?.role === "admin" ? <Documents user={user} /> : <Navigate to="/" />} />
+        <Route path="/people" element={user?.role === "admin" ? <People /> : <Navigate to="/" />} />
+        <Route path="/analytics" element={user?.role === "admin" ? <Analytics /> : <Navigate to="/" />} />
       </Route>
     </Routes>
   );

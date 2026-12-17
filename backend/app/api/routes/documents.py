@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, require_admin
 from app.db.models import User
 from app.db.session import get_db
 from app.services.approvals import request_approval
@@ -30,7 +30,7 @@ async def upload_document(
     department: str | None = Form(default=None),
     access_level: str = Form(default="internal"),
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_admin),
 ) -> dict:
     data = await file.read(get_settings().max_upload_bytes + 1)
     try:

@@ -1,9 +1,86 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: dark;
+  --bg: #070b16;
+  --sidebar: #090e1c;
+  --card: #12182c;
+  --card-2: #171e34;
+  --line: rgba(160, 176, 214, 0.16);
+  --text: #eef2ff;
+  --muted: #93a0bd;
+  --accent: #6d5efc;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: #09090b;
-  color: #f4f4f5;
+  background:
+    radial-gradient(900px 420px at 80% -10%, rgba(109, 94, 252, 0.16), transparent 55%),
+    var(--bg);
+  color: var(--text);
   font-family: "Segoe UI", sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  background: rgba(18, 24, 44, 0.92);
+  border-radius: 16px;
+}
+
+.field {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0d1324;
+  color: var(--text);
+  padding: 0.55rem 0.75rem;
+  outline: none;
+}
+
+.field:focus {
+  border-color: #8b7cff;
+}
+
+.sidebar-rail {
+  width: 76px;
+  transition: width 180ms ease 80ms;
+}
+
+.sidebar-rail:hover {
+  width: 260px;
+  transition-delay: 0ms;
+}
+
+.rail-label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 180ms ease, opacity 140ms ease;
+}
+
+.sidebar-rail:hover .rail-label {
+  max-width: 180px;
+  opacity: 1;
+}
+
+.rail-panel,
+.rail-signout {
+  display: none;
+}
+
+.sidebar-rail:hover .rail-panel {
+  display: block;
+}
+
+.sidebar-rail:hover .rail-signout {
+  display: grid;
 }

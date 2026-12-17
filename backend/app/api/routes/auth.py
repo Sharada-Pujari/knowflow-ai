@@ -73,6 +73,12 @@ def me(user: User = Depends(get_current_user)) -> UserOut:
     return user_out(user)
 
 
+@router.get("/users", response_model=list[UserOut])
+def list_users(db: Session = Depends(get_db), _: User = Depends(require_admin)) -> list[UserOut]:
+    rows = db.scalars(select(User).order_by(User.created_at.asc())).all()
+    return [user_out(row) for row in rows]
+
+
 @router.get("/audit", response_model=list[AuditOut])
 def audit_log(db: Session = Depends(get_db), _: User = Depends(require_admin)) -> list[AuditOut]:
     rows = db.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(100)).all()

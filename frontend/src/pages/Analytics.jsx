@@ -57,22 +57,20 @@ export default function Analytics() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Sales</h1>
-      <p className="mt-1 text-sm text-zinc-400">Numbers are calculated from the spreadsheet. The model does not do the arithmetic.</p>
-      <form className="mt-6 flex flex-wrap items-center gap-3" onSubmit={upload}>
-        <input name="file" type="file" accept=".csv,.xlsx" required />
-        <button className="rounded-lg bg-indigo-500 px-4 py-2 disabled:opacity-60" disabled={busy} type="submit">
+      <form className="panel flex flex-wrap items-center gap-3 p-4" onSubmit={upload}>
+        <input className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#243056] file:px-3 file:py-1 file:text-sm file:text-white" name="file" type="file" accept=".csv,.xlsx" required />
+        <button className="rounded-xl bg-[#6d5efc] px-4 py-2 disabled:opacity-60" disabled={busy} type="submit">
           {busy ? "Working…" : "Upload and calculate"}
         </button>
       </form>
       {datasets.length > 0 && (
         <form className="mt-4 flex flex-wrap items-center gap-3" onSubmit={analyze}>
-          <select className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2" value={selected} onChange={(event) => setSelected(event.target.value)}>
+          <select className="field max-w-xs" value={selected} onChange={(event) => setSelected(event.target.value)}>
             {datasets.map((dataset) => (
               <option key={dataset.id} value={dataset.id}>{dataset.filename}</option>
             ))}
           </select>
-          <button className="rounded-lg border border-zinc-700 px-4 py-2" type="submit">Recalculate</button>
+          <button className="rounded-xl border border-[var(--line)] px-4 py-2" type="submit">Recalculate</button>
         </form>
       )}
       {error && <p className="mt-3 text-sm text-rose-300">{error}</p>}
@@ -83,19 +81,19 @@ export default function Analytics() {
             <Stat label="Average order value" value={result.average_order_value} />
             <Stat label="Valid orders" value={result.valid_orders} />
           </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
+          <div className="panel p-4">
             <Bars title="Monthly revenue" rows={result.monthly_trend} labelKey="month" valueKey="revenue" />
             <Bars title="Product revenue" rows={result.product_performance} labelKey="product" valueKey="revenue" />
           </div>
-          <div className="rounded-2xl border border-zinc-800 p-4">
+          <div className="panel p-4">
             <h2 className="font-medium">Recommendations</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-300">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#d5def5]">
               {result.recommendations.map((item) => <li key={item}>{item}</li>)}
             </ul>
             {result.anomalies?.length > 0 && (
               <>
                 <h2 className="mt-4 font-medium">Unusual orders</h2>
-                <ul className="mt-2 text-sm text-zinc-300">
+                <ul className="mt-2 text-sm text-[#d5def5]">
                   {result.anomalies.map((item) => (
                     <li key={`${item.order_date}-${item.product}-${item.revenue}`}>
                       {item.order_date} · {item.product} · {item.revenue}
@@ -113,8 +111,8 @@ export default function Analytics() {
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3">
-      <p className="text-xs uppercase tracking-wide text-zinc-500">{label}</p>
+    <div className="panel px-4 py-3">
+      <p className="text-xs uppercase tracking-wide text-[var(--muted)]">{label}</p>
       <p className="mt-1 text-2xl">{value}</p>
     </div>
   );

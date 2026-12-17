@@ -1,0 +1,70 @@
+import { useEffect, useState } from "react";
+import { api } from "../api";
+
+export default function People() {
+  const [people, setPeople] = useState([]);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [department, setDepartment] = useState("HR");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setPeople(await api("/api/auth/users"));
+  }
+
+  useEffect(() => {
+    load().catch((err) => setError(err.message));
+  }, []);
+
+  async function createAccount(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await api("/api/auth/register", {
+        method: "POST",
+        json: { name, email, password, department, role: "employee" },
+      });
+      setNotice(`${name} can sign in as an employee.`);
+      setName("");
+      setEmail("");
+      setPassword("");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <form className="panel grid gap-3 p-4 md:grid-cols-2" onSubmit={createAccount}>
+        <input className="field" placeholder="Name" value={name} onChange={(event) => setName(event.target.value)} required />
+        <input className="field" type="email" placeholder="Email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <input className="field" type="password" placeholder="Password, at least 8 characters" value={password} onChange={(event) => setPassword(event.target.value)} required />
+        <input className="field" placeholder="Department" value={department} onChange={(event) => setDepartment(event.target.value)} required />
+        <button className="rounded-xl bg-[#6d5efc] px-4 py-2 md:col-span-2 disabled:opacity-60" disabled={busy} type="submit">
+          {busy ? "Creating…" : "Create employee"}
+        </button>
+      </form>
+      {error && <p className="text-sm text-rose-300">{error}</p>}
+      {notice && <p className="text-sm text-emerald-300">{notice}</p>}
+      <ul className="panel divide-y divide-[var(--line)]">
+        {people.map((person) => (
+          <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div>
+              <p>{person.name}</p>
+              <p className="text-sm text-[var(--muted)]">{person.email}</p>
+            </div>
+            <p className="text-sm text-[#c9bfff]">{person.role} · {person.department}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

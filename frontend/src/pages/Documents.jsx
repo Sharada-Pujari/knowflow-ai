@@ -72,30 +72,28 @@ export default function Documents({ user }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Documents</h1>
-      <p className="mt-1 text-sm text-zinc-400">PDF, DOCX, and TXT. Deletes wait for an admin.</p>
-      <form className="mt-6 grid gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 md:grid-cols-4" onSubmit={upload}>
-        <input className="md:col-span-2 text-sm" type="file" accept=".pdf,.docx,.txt" onChange={(event) => setFile(event.target.files?.[0] || null)} required />
-        <input className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2" value={department} onChange={(event) => setDepartment(event.target.value)} />
-        <select className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2" value={accessLevel} onChange={(event) => setAccessLevel(event.target.value)}>
+      <form className="panel grid gap-3 p-4 md:grid-cols-4" onSubmit={upload}>
+        <input className="field md:col-span-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#243056] file:px-3 file:py-1 file:text-sm file:text-white" type="file" accept=".pdf,.docx,.txt" onChange={(event) => setFile(event.target.files?.[0] || null)} required />
+        <input className="field" value={department} onChange={(event) => setDepartment(event.target.value)} />
+        <select className="field" value={accessLevel} onChange={(event) => setAccessLevel(event.target.value)}>
           <option value="internal">internal</option>
           <option value="restricted">restricted</option>
           {user.role === "admin" && <option value="confidential">confidential</option>}
         </select>
-        <button className="rounded-lg bg-indigo-500 px-4 py-2 md:col-span-4 disabled:opacity-60" disabled={busy} type="submit">
+        <button className="rounded-xl bg-[#6d5efc] px-4 py-2 md:col-span-4 disabled:opacity-60" disabled={busy} type="submit">
           {busy ? "Uploading…" : "Upload"}
         </button>
       </form>
       {error && <p className="mt-3 text-sm text-rose-300">{error}</p>}
       {notice && <p className="mt-3 text-sm text-emerald-300">{notice}</p>}
 
-      <ul className="mt-6 divide-y divide-zinc-800 rounded-2xl border border-zinc-800">
-        {documents.length === 0 && <li className="px-4 py-6 text-sm text-zinc-500">No documents yet. Try sample_data/hr_policy.txt.</li>}
+      <ul className="panel mt-5 divide-y divide-[var(--line)]">
+        {documents.length === 0 && <li className="px-4 py-6 text-sm text-[var(--muted)]">No documents yet. Try sample_data/hr_policy.txt.</li>}
         {documents.map((document) => (
           <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div>
               <p>{document.filename}</p>
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-[var(--muted)]">
                 {document.department} · {document.access_level} · {document.chunk_count} chunks · {document.index_status}
               </p>
             </div>
@@ -109,10 +107,10 @@ export default function Documents({ user }) {
       {user.role === "admin" && (
         <section className="mt-8">
           <h2 className="text-lg font-medium">Pending approvals</h2>
-          {pending.length === 0 && <p className="mt-2 text-sm text-zinc-500">None waiting.</p>}
+          {pending.length === 0 && <p className="mt-2 text-sm text-[var(--muted)]">None waiting.</p>}
           <ul className="mt-3 space-y-2">
             {pending.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 px-4 py-3">
+              <li key={item.id} className="panel flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <span className="text-sm">{item.action} · {item.resource_id}</span>
                 <span className="space-x-3 text-sm">
                   <button className="text-emerald-300" type="button" onClick={() => decide(item.id, "approve")}>Approve</button>

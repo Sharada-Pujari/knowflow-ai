@@ -33,44 +33,51 @@ export default function Login({ onSuccess }) {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-      <h1 className="text-3xl font-semibold">KnowFlow</h1>
-      <p className="mt-2 text-zinc-400">Sign in to ask about company documents and sales numbers.</p>
-      <form className="mt-8 space-y-4" onSubmit={submit}>
-        {mode === "setup" && (
-          <>
-            <label className="block text-sm">
-              Name
-              <input className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2" value={name} onChange={(event) => setName(event.target.value)} required />
-            </label>
-            <label className="block text-sm">
-              Department
-              <input className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2" value={department} onChange={(event) => setDepartment(event.target.value)} required />
-            </label>
-          </>
-        )}
-        <label className="block text-sm">
-          Email
-          <input className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        </label>
-        <label className="block text-sm">
-          Password
-          <input className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-        </label>
-        {error && <p className="text-sm text-rose-300">{error}</p>}
-        <button className="w-full rounded-lg bg-indigo-500 px-4 py-2 font-medium disabled:opacity-60" disabled={busy} type="submit">
-          {busy ? "Working…" : mode === "login" ? "Sign in" : "Create admin"}
+      <div className="panel p-6">
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#6d5efc] text-lg font-semibold">K</span>
+          <div>
+            <h1 className="text-xl font-semibold">KnowFlow</h1>
+            <p className="text-sm text-[var(--muted)]">Sign in to search company knowledge.</p>
+          </div>
+        </div>
+        <form className="mt-6 space-y-4" onSubmit={submit}>
+          {mode === "setup" && (
+            <>
+              <label className="block text-sm text-[var(--muted)]">
+                Name
+                <input className="field mt-1" value={name} onChange={(event) => setName(event.target.value)} required />
+              </label>
+              <label className="block text-sm text-[var(--muted)]">
+                Department
+                <input className="field mt-1" value={department} onChange={(event) => setDepartment(event.target.value)} required />
+              </label>
+            </>
+          )}
+          <label className="block text-sm text-[var(--muted)]">
+            Email
+            <input className="field mt-1" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          </label>
+          <label className="block text-sm text-[var(--muted)]">
+            Password
+            <input className="field mt-1" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          </label>
+          {error && <p className="text-sm text-rose-300">{error}</p>}
+          <button className="w-full rounded-xl bg-[#6d5efc] px-4 py-2.5 font-medium disabled:opacity-60" disabled={busy} type="submit">
+            {busy ? "Working…" : mode === "login" ? "Sign in" : "Create admin"}
+          </button>
+        </form>
+        <button
+          className="mt-4 text-left text-sm text-[#b7b0ff]"
+          type="button"
+          onClick={() => {
+            setMode(mode === "login" ? "setup" : "login");
+            setError("");
+          }}
+        >
+          {mode === "login" ? "First time on this server? Create the admin account." : "I already have an account."}
         </button>
-      </form>
-      <button
-        className="mt-4 text-left text-sm text-indigo-300"
-        type="button"
-        onClick={() => {
-          setMode(mode === "login" ? "setup" : "login");
-          setError("");
-        }}
-      >
-        {mode === "login" ? "First time on this server? Create the admin account." : "I already have an account."}
-      </button>
+      </div>
     </div>
   );
 }

@@ -64,10 +64,14 @@ def chat(body: ChatRequest, db: Session = Depends(get_db), user: User = Depends(
     started = time.perf_counter()
     result = run_assistant(user.id, body.message.strip(), history, conversation.id)
     if result.get("llm_required"):
+        citations = result.get("citations") or []
         db.rollback()
         raise HTTPException(
             status_code=503,
-            detail="Language model is not configured. Set LLM_BASE_URL and LLM_MODEL.",
+            detail={
+                "message": "No language model is connected, so this is the matching passage from your file rather than a written answer.",
+                "citations": citations,
+            },
         )
     latency_ms = int((time.perf_counter() - started) * 1000)
     analytics = (result.get("analytics") or {}).get("report")
