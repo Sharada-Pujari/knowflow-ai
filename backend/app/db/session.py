@@ -51,6 +51,7 @@ def init_db() -> None:
     for attempt in range(15):
         try:
             models.Base.metadata.create_all(get_engine())
+            _ensure_user_status_column()
             return
         except OperationalError as exc:
             last_error = exc
@@ -61,12 +62,23 @@ def init_db() -> None:
         raise last_error
 
 
+def _ensure_user_status_column() -> None:
+    engine = get_engine()
+    if engine.dialect.name != "sqlite":
+        return
+    with engine.begin() as connection:
+        columns = [row[1] for row in connection.execute(text("PRAGMA table_info(users)"))]
+        if columns and "status" not in columns:
+            connection.execute(text("ALTER TABLE users ADD COLUMN status VARCHAR(32) DEFAULT 'active' NOT NULL"))
+
+
 def reset_database() -> None:
     from app.db import models
 
     engine = get_engine()
     models.Base.metadata.drop_all(engine)
     models.Base.metadata.create_all(engine)
+    _ensure_user_status_column()
 
 
 def check_database() -> str:

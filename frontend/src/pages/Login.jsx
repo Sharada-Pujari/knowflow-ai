@@ -8,22 +8,28 @@ export default function Login({ onSuccess }) {
   const [password, setPassword] = useState("");
   const [department, setDepartment] = useState("General");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setError("");
+    setNotice("");
     try {
-      const path = mode === "login" ? "/api/auth/login" : "/api/auth/register";
-      const payload = { email, password };
-      if (mode === "setup") {
-        payload.name = name;
-        payload.department = department;
+      if (mode === "login") {
+        const result = await api("/api/auth/login", { method: "POST", json: { email, password } });
+        setToken(result.access_token);
+        onSuccess(result.user);
+      } else {
+        const result = await api("/api/auth/register", {
+          method: "POST",
+          json: { email, password, name, department },
+        });
+        setNotice(result.message || "Your account is waiting for an admin to approve it.");
+        setMode("login");
+        setPassword("");
       }
-      const result = await api(path, { method: "POST", json: payload });
-      setToken(result.access_token);
-      onSuccess(result.user);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -42,7 +48,7 @@ export default function Login({ onSuccess }) {
           </div>
         </div>
         <form className="mt-6 space-y-4" onSubmit={submit}>
-          {mode === "setup" && (
+          {mode === "request" && (
             <>
               <label className="block text-sm text-[var(--muted)]">
                 Name
@@ -62,20 +68,21 @@ export default function Login({ onSuccess }) {
             Password
             <input className="field mt-1" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
           </label>
+          {notice && <p className="text-sm text-emerald-300">{notice}</p>}
           {error && <p className="text-sm text-rose-300">{error}</p>}
           <button className="w-full rounded-xl bg-[#6d5efc] px-4 py-2.5 font-medium disabled:opacity-60" disabled={busy} type="submit">
-            {busy ? "Working…" : mode === "login" ? "Sign in" : "Create admin"}
+            {busy ? "Working…" : mode === "login" ? "Sign in" : "Request access"}
           </button>
         </form>
         <button
           className="mt-4 text-left text-sm text-[#b7b0ff]"
           type="button"
           onClick={() => {
-            setMode(mode === "login" ? "setup" : "login");
+            setMode(mode === "login" ? "request" : "login");
             setError("");
           }}
         >
-          {mode === "login" ? "First time on this server? Create the admin account." : "I already have an account."}
+          {mode === "login" ? "Need an employee account? Request access." : "I already have an account."}
         </button>
       </div>
     </div>

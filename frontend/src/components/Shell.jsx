@@ -17,10 +17,10 @@ const employeeLinks = [
 ];
 
 const titles = {
-  "/admin": ["Admin control", "Add people and the files they are allowed to search."],
+  "/admin": ["Admin control", "Approve employees and the files they are allowed to search."],
   "/": ["Ask AI", "Answers come only from documents an admin has uploaded."],
   "/documents": ["Documents", "Upload files and approve deletes. Employees cannot add files."],
-  "/people": ["Employees", "Create employee accounts and assign a department."],
+  "/people": ["Employees", "Approve a request, or add someone who can sign in right away."],
   "/analytics": ["Sales sheets", "Upload a spreadsheet. The figures are calculated here."],
   "/history": ["Answer History", "Questions from this account, with the sources that were used."],
 };

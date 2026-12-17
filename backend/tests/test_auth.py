@@ -4,39 +4,49 @@ from app.core.config import get_settings
 from app.core.rate_limit import MemoryRateLimiter
 
 
-def test_first_user_is_admin_and_second_user_is_isolated(client) -> None:
-    admin = client.post(
-        "/api/auth/register",
-        json={"email": "ada@example.com", "name": "Ada", "password": "password123", "department": "HR"},
-    )
-    assert admin.status_code == 201
+def test_configured_admin_approves_an_employee_request(client) -> None:
+    admin = client.post("/api/auth/login", json={"email": "ada@example.com", "password": "password123"})
+    assert admin.status_code == 200
     assert admin.json()["user"]["role"] == "admin"
+    token = admin.json()["access_token"]
 
-    blocked = client.post(
+    requested = client.post(
         "/api/auth/register",
-        json={"email": "bea@example.com", "name": "Bea", "password": "password123"},
+        json={"email": "bea@example.com", "name": "Bea", "password": "password123", "role": "admin", "department": "Sales"},
     )
-    assert blocked.status_code == 403
+    assert requested.status_code == 201
+    assert requested.json()["status"] == "pending"
+    assert "access_token" not in requested.json()
+
+    waiting = client.post("/api/auth/login", json={"email": "bea@example.com", "password": "password123"})
+    assert waiting.status_code == 403
+
+    people = client.get("/api/auth/users", headers={"Authorization": f"Bearer {token}"})
+    bea = next(person for person in people.json() if person["email"] == "bea@example.com")
+    assert bea["role"] == "employee"
+    approved = client.post(f"/api/auth/users/{bea['id']}/approve", headers={"Authorization": f"Bearer {token}"})
+    assert approved.status_code == 200
+    assert approved.json()["status"] == "active"
+
+    signed_in = client.post("/api/auth/login", json={"email": "bea@example.com", "password": "password123"})
+    assert signed_in.status_code == 200
+    employee_token = signed_in.json()["access_token"]
+    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {employee_token}"})
+    assert me.json()["email"] == "bea@example.com"
+    assert client.get("/api/auth/audit", headers={"Authorization": f"Bearer {employee_token}"}).status_code == 403
+    assert client.get("/api/auth/audit", headers={"Authorization": f"Bearer {token}"}).status_code == 200
 
     created = client.post(
         "/api/auth/register",
-        headers={"Authorization": f"Bearer {admin.json()['access_token']}"},
-        json={"email": "bea@example.com", "name": "Bea", "password": "password123", "role": "employee", "department": "Sales"},
+        headers={"Authorization": f"Bearer {token}"},
+        json={"email": "cy@example.com", "name": "Cy", "password": "password123", "role": "employee", "department": "Sales"},
     )
     assert created.status_code == 201
     assert created.json()["user"]["role"] == "employee"
-
-    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {created.json()['access_token']}"})
-    assert me.json()["email"] == "bea@example.com"
-    assert client.get("/api/auth/audit", headers={"Authorization": f"Bearer {created.json()['access_token']}"}).status_code == 403
-    assert client.get("/api/auth/audit", headers={"Authorization": f"Bearer {admin.json()['access_token']}"}).status_code == 200
+    assert created.json()["user"]["status"] == "active"
 
 
 def test_login_rejects_a_wrong_password(client) -> None:
-    client.post(
-        "/api/auth/register",
-        json={"email": "ada@example.com", "name": "Ada", "password": "password123"},
-    )
     response = client.post("/api/auth/login", json={"email": "ada@example.com", "password": "nope-nope"})
     assert response.status_code == 401
 

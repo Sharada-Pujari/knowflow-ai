@@ -23,7 +23,13 @@ class UserOut(BaseModel):
     email: str
     name: str
     role: str
+    status: str
     department: str
+
+
+class AccountRequestOut(BaseModel):
+    status: str
+    message: str
 
 
 class TokenOut(BaseModel):

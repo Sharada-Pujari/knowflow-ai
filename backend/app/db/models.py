@@ -28,6 +28,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(255))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(32), index=True)
+    status: Mapped[str] = mapped_column(String(32), default="active", index=True)
     department: Mapped[str] = mapped_column(String(128), default="General")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

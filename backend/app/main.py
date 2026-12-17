@@ -14,7 +14,8 @@ from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core import rate_limit
-from app.db.session import init_db
+from app.db.session import SessionLocal, init_db
+from app.services.accounts import ensure_admin
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,11 @@ async def lifespan(_: FastAPI):
     settings.require_production_secret()
     Path(settings.data_dir).mkdir(parents=True, exist_ok=True)
     init_db()
+    db = SessionLocal()
+    try:
+        ensure_admin(db)
+    finally:
+        db.close()
     rate_limit.configure_limiter()
     configure_tracing()
     yield

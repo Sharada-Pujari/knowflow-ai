@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. On a fresh database, use "Create the admin account" once, then sign in with that account. Admins can create further users from the API at `POST /api/auth/register`.
+Open http://127.0.0.1:5173. Sign in as the admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (defaults are in `.env.example`). Employees use Request access and can sign in only after an admin approves them.
 
 Sample files live in `sample_data/`. Upload `hr_policy.txt` on the Documents page and `sales_orders.csv` on the Sales page.
 
@@ -66,7 +66,7 @@ Confidential documents are visible to admins only. Restricted documents are limi
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/health` | Process and database status |
-| POST | `/api/auth/register` | First user becomes admin. Later, admin only |
+| POST | `/api/auth/register` | Public requests wait for approval. An admin can add an active user |
 | POST | `/api/auth/login` | Returns a bearer token |
 | GET | `/api/auth/me` | Current user |
 | POST | `/api/documents/upload` | PDF, DOCX, or TXT |

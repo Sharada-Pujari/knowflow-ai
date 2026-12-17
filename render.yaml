@@ -20,3 +20,11 @@ services:
         value: sqlite:////tmp/knowflow/knowflow.db
       - key: DATA_DIR
         value: /tmp/knowflow
+      - key: ADMIN_EMAIL
+        value: admin@knowflow.ai
+      - key: ADMIN_NAME
+        value: KnowFlow Admin
+      - key: ADMIN_DEPARTMENT
+        value: General
+      - key: ADMIN_PASSWORD
+        sync: false

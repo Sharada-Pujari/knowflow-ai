@@ -6,6 +6,7 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _WEAK_SECRETS = {"dev-only-change-me", "change-me", ""}
+_WEAK_ADMIN_PASSWORDS = {"", "password123", "KnowflowAdmin1", "change-me"}
 
 
 class Settings(BaseSettings):
@@ -38,6 +39,10 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     langsmith_api_key: str | None = None
     langsmith_project: str = "knowflow"
+    admin_email: str = "admin@knowflow.local"
+    admin_password: str = "KnowflowAdmin1"
+    admin_name: str = "KnowFlow Admin"
+    admin_department: str = "General"
     retrieval_candidates: int = 20
     retrieval_limit: int = 4
     rrf_k: int = 60
@@ -63,8 +68,12 @@ class Settings(BaseSettings):
         return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
 
     def require_production_secret(self) -> None:
-        if self.environment == "production" and self.jwt_secret in _WEAK_SECRETS:
+        if self.environment != "production":
+            return
+        if self.jwt_secret in _WEAK_SECRETS:
             raise RuntimeError("Set JWT_SECRET before running in production.")
+        if self.admin_password.strip() in _WEAK_ADMIN_PASSWORDS:
+            raise RuntimeError("Set ADMIN_PASSWORD before running in production.")
 
 
 @lru_cache

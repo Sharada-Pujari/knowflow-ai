@@ -19,6 +19,18 @@ export default function People() {
     load().catch((err) => setError(err.message));
   }, []);
 
+  async function decide(person, action) {
+    setError("");
+    setNotice("");
+    try {
+      await api(`/api/auth/users/${person.id}/${action}`, { method: "POST" });
+      setNotice(action === "approve" ? `${person.name} can sign in.` : `${person.name} was declined.`);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function createAccount(event) {
     event.preventDefault();
     setBusy(true);
@@ -29,7 +41,7 @@ export default function People() {
         method: "POST",
         json: { name, email, password, department, role: "employee" },
       });
-      setNotice(`${name} can sign in as an employee.`);
+      setNotice(`${name} can sign in now.`);
       setName("");
       setEmail("");
       setPassword("");
@@ -49,7 +61,7 @@ export default function People() {
         <input className="field" type="password" placeholder="Password, at least 8 characters" value={password} onChange={(event) => setPassword(event.target.value)} required />
         <input className="field" placeholder="Department" value={department} onChange={(event) => setDepartment(event.target.value)} required />
         <button className="rounded-xl bg-[#6d5efc] px-4 py-2 md:col-span-2 disabled:opacity-60" disabled={busy} type="submit">
-          {busy ? "Creating…" : "Create employee"}
+          {busy ? "Creating…" : "Add an employee who can sign in now"}
         </button>
       </form>
       {error && <p className="text-sm text-rose-300">{error}</p>}
@@ -61,7 +73,23 @@ export default function People() {
               <p>{person.name}</p>
               <p className="text-sm text-[var(--muted)]">{person.email}</p>
             </div>
-            <p className="text-sm text-[#c9bfff]">{person.role} · {person.department}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-[#c9bfff]">
+                {person.status === "pending" ? "Waiting" : person.status === "rejected" ? "Declined" : person.role} · {person.department}
+              </p>
+              {person.role !== "admin" && person.status !== "active" && (
+                <>
+                  <button className="rounded-lg bg-[#6d5efc] px-3 py-1.5 text-sm" type="button" onClick={() => decide(person, "approve")}>
+                    Approve
+                  </button>
+                  {person.status !== "rejected" && (
+                    <button className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-sm" type="button" onClick={() => decide(person, "reject")}>
+                      Decline
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>

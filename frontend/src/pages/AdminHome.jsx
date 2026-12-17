@@ -16,7 +16,8 @@ export default function AdminHome() {
       .catch((err) => setError(err.message));
   }, []);
 
-  const employees = people.filter((person) => person.role !== "admin");
+  const employees = people.filter((person) => person.role !== "admin" && person.status !== "pending" && person.status !== "rejected");
+  const waiting = people.filter((person) => person.status === "pending");
 
   return (
     <div className="space-y-4">
@@ -24,7 +25,8 @@ export default function AdminHome() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card label="Documents" value={counts ? counts.documents : "—"} />
         <Card label="Employees" value={people.length ? employees.length : "—"} />
-        <Card label="Approvals waiting" value={counts ? counts.pending_approvals : "—"} />
+        <Card label="Waiting to join" value={people.length ? waiting.length : "—"} />
+        <Card label="File approvals" value={counts ? counts.pending_approvals : "—"} />
         <Card label="Your chats" value={counts ? counts.conversations : "—"} />
       </div>
       <div className="grid gap-3 md:grid-cols-3">
@@ -34,7 +36,7 @@ export default function AdminHome() {
         </Link>
         <Link className="panel p-4 hover:border-[#6d5efc]" to="/people">
           <p className="font-medium">Manage employees</p>
-          <p className="mt-1 text-sm text-[var(--muted)]">Create accounts and set each person’s department.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Approve requests before someone can sign in.</p>
         </Link>
         <Link className="panel p-4 hover:border-[#6d5efc]" to="/analytics">
           <p className="font-medium">Sales sheets</p>
