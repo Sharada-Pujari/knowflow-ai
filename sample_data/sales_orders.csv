@@ -1,0 +1,7 @@
+order_id,order_date,product,quantity,unit_price
+1001,2026-01-05,Widget,2,10.00
+1002,2026-01-20,Widget,1,10.00
+1003,2026-02-02,Gadget,3,20.00
+1004,2026-02-18,Gadget,1,20.00
+1005,2026-03-03,Widget,4,10.00
+1006,2026-03-15,Gadget,100,20.00

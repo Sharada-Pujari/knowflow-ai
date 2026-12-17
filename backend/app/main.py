@@ -1,21 +1,64 @@
 """KnowFlow HTTP API."""
 
 import logging
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.core import rate_limit
+from app.db.session import init_db
 
 logger = logging.getLogger(__name__)
+
+
+def configure_tracing() -> None:
+    settings = get_settings()
+    if not settings.langsmith_api_key:
+        return
+    os.environ["LANGSMITH_TRACING"] = "true"
+    os.environ["LANGSMITH_API_KEY"] = settings.langsmith_api_key
+    os.environ["LANGSMITH_PROJECT"] = settings.langsmith_project
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    settings = get_settings()
+    settings.require_production_secret()
+    Path(settings.data_dir).mkdir(parents=True, exist_ok=True)
+    init_db()
+    rate_limit.configure_limiter()
+    configure_tracing()
+    yield
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
-    app = FastAPI(title=settings.app_name, version=settings.app_version)
+    settings.require_production_secret()
+    app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list(),
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.middleware("http")
+    async def limit_requests(request: Request, call_next):
+        if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+            host = request.client.host if request.client else "unknown"
+            if not rate_limit.limiter.allow(f"ip:{host}", get_settings().rate_limit_per_minute):
+                return JSONResponse(status_code=429, content={"detail": "Too many requests"})
+        return await call_next(request)
+
     app.include_router(api_router, prefix="/api")
 
     @app.exception_handler(Exception)

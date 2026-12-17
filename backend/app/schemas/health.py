@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 
 class HealthResponse(BaseModel):
-    status: Literal["ok"]
+    status: Literal["ok", "degraded", "error"]
     version: str
     environment: str
+    checks: dict[str, str]
