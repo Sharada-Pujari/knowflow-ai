@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { api } from "../api";
 import { Avatar, Icon } from "../components/Shell";
+import { DEPARTMENTS } from "../departments";
 
 const suggestions = [
   ["What is our remote work policy?", "home"],
@@ -119,7 +120,7 @@ export default function Ask() {
         />
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select className="rounded-lg border border-[var(--line)] bg-[#0d1324] px-3 py-1.5 text-sm" value={focus} onChange={(event) => setFocus(event.target.value)}>
-            {["All departments", user.department || "General", "HR", "Sales", "Finance"].filter((value, index, list) => list.indexOf(value) === index).map((value) => (
+            {["All departments", ...(DEPARTMENTS.includes(user.department) ? [] : [user.department || "General"]), ...DEPARTMENTS].filter((value, index, list) => list.indexOf(value) === index).map((value) => (
               <option key={value}>{value}</option>
             ))}
           </select>

@@ -27,6 +27,7 @@ def test_configured_admin_approves_an_employee_request(client) -> None:
     approved = client.post(f"/api/auth/users/{bea['id']}/approve", headers={"Authorization": f"Bearer {token}"})
     assert approved.status_code == 200
     assert approved.json()["status"] == "active"
+    assert approved.json()["department"] == "Sales"
 
     signed_in = client.post("/api/auth/login", json={"email": "bea@example.com", "password": "password123"})
     assert signed_in.status_code == 200
@@ -44,6 +45,34 @@ def test_configured_admin_approves_an_employee_request(client) -> None:
     assert created.status_code == 201
     assert created.json()["user"]["role"] == "employee"
     assert created.json()["user"]["status"] == "active"
+
+
+def test_admin_can_change_department_before_approval(client) -> None:
+    admin = client.post("/api/auth/login", json={"email": "ada@example.com", "password": "password123"})
+    token = admin.json()["access_token"]
+    requested = client.post(
+        "/api/auth/register",
+        json={"email": "nia@example.com", "name": "Nia", "password": "password123", "department": "HR"},
+    )
+    assert requested.status_code == 201
+    people = client.get("/api/auth/users", headers={"Authorization": f"Bearer {token}"})
+    nia = next(person for person in people.json() if person["email"] == "nia@example.com")
+    approved = client.post(
+        f"/api/auth/users/{nia['id']}/approve",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"department": "Finance"},
+    )
+    assert approved.status_code == 200
+    assert approved.json()["department"] == "Finance"
+    assert approved.json()["status"] == "active"
+    signed_in = client.post("/api/auth/login", json={"email": "nia@example.com", "password": "password123"})
+    assert signed_in.json()["user"]["department"] == "Finance"
+
+    unknown = client.post(
+        "/api/auth/register",
+        json={"email": "nope@example.com", "name": "Nope", "password": "password123", "department": "Kitchen"},
+    )
+    assert unknown.status_code == 422
 
 
 def test_login_rejects_a_wrong_password(client) -> None:

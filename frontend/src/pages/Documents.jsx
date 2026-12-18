@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { DEPARTMENTS } from "../departments";
 
 export default function Documents({ user }) {
   const [documents, setDocuments] = useState([]);
@@ -74,7 +75,11 @@ export default function Documents({ user }) {
     <div>
       <form className="panel grid gap-3 p-4 md:grid-cols-4" onSubmit={upload}>
         <input className="field md:col-span-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#243056] file:px-3 file:py-1 file:text-sm file:text-white" type="file" accept=".pdf,.docx,.txt" onChange={(event) => setFile(event.target.files?.[0] || null)} required />
-        <input className="field" value={department} onChange={(event) => setDepartment(event.target.value)} />
+        <select className="field" aria-label="Department" value={DEPARTMENTS.includes(department) ? department : "General"} onChange={(event) => setDepartment(event.target.value)}>
+          {DEPARTMENTS.map((item) => (
+            <option key={item} value={item}>{item}</option>
+          ))}
+        </select>
         <select className="field" value={accessLevel} onChange={(event) => setAccessLevel(event.target.value)}>
           <option value="internal">internal</option>
           <option value="restricted">restricted</option>

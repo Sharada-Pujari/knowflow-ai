@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { DEPARTMENTS } from "../departments";
 
 export default function People() {
   const [people, setPeople] = useState([]);
@@ -10,6 +11,11 @@ export default function People() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [choices, setChoices] = useState({});
+
+  function chosenDepartment(person) {
+    return choices[person.id] || (DEPARTMENTS.includes(person.department) ? person.department : "General");
+  }
 
   async function load() {
     setPeople(await api("/api/auth/users"));
@@ -23,7 +29,8 @@ export default function People() {
     setError("");
     setNotice("");
     try {
-      await api(`/api/auth/users/${person.id}/${action}`, { method: "POST" });
+      const json = action === "approve" ? { department: chosenDepartment(person) } : undefined;
+      await api(`/api/auth/users/${person.id}/${action}`, { method: "POST", json });
       setNotice(action === "approve" ? `${person.name} can sign in.` : `${person.name} was declined.`);
       await load();
     } catch (err) {
@@ -59,7 +66,11 @@ export default function People() {
         <input className="field" placeholder="Name" value={name} onChange={(event) => setName(event.target.value)} required />
         <input className="field" type="email" placeholder="Email" value={email} onChange={(event) => setEmail(event.target.value)} required />
         <input className="field" type="password" placeholder="Password, at least 8 characters" value={password} onChange={(event) => setPassword(event.target.value)} required />
-        <input className="field" placeholder="Department" value={department} onChange={(event) => setDepartment(event.target.value)} required />
+        <select className="field" aria-label="Department" value={department} onChange={(event) => setDepartment(event.target.value)} required>
+          {DEPARTMENTS.map((item) => (
+            <option key={item} value={item}>{item}</option>
+          ))}
+        </select>
         <button className="rounded-xl bg-[#6d5efc] px-4 py-2 md:col-span-2 disabled:opacity-60" disabled={busy} type="submit">
           {busy ? "Creating…" : "Add an employee who can sign in now"}
         </button>
@@ -79,6 +90,16 @@ export default function People() {
               </p>
               {person.role !== "admin" && person.status !== "active" && (
                 <>
+                  <select
+                    className="rounded-lg border border-[var(--line)] bg-[#0d1324] px-3 py-1.5 text-sm"
+                    aria-label={`Department for ${person.name}`}
+                    value={chosenDepartment(person)}
+                    onChange={(event) => setChoices((current) => ({ ...current, [person.id]: event.target.value }))}
+                  >
+                    {DEPARTMENTS.map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
+                  </select>
                   <button className="rounded-lg bg-[#6d5efc] px-3 py-1.5 text-sm" type="button" onClick={() => decide(person, "approve")}>
                     Approve
                   </button>

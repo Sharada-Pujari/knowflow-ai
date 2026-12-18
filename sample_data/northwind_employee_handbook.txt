@@ -1,0 +1,335 @@
+NORTHWIND LABS EMPLOYEE HANDBOOK
+
+Document title: Northwind Labs Employee Handbook
+Document number: HR-HB-2026-01
+Version: 3.2
+Effective date: 1 January 2026
+Owner: People team
+Classification: Internal
+Applies to: All employees of Northwind Labs Pvt Ltd
+Review date: 1 January 2027
+
+This handbook is the source of truth for day-to-day employment rules at Northwind Labs. If a manager gives an instruction that conflicts with this handbook, the handbook wins unless the Chief People Officer has approved a written exception. Local law always overrides this handbook where the law gives the employee a greater right.
+
+COMPANY OVERVIEW
+
+Northwind Labs builds knowledge software for mid-size companies. The registered office is 4th Floor, Lotus Tech Park, Baner, Pune 411045, India. The company also has a delivery office at WeWork, 14th Floor, Prestige Central, Infantry Road, Bengaluru 560001.
+
+The fiscal year runs from 1 April to 31 March. The employee headcount target for FY 2026-27 is 180 people. Departments are Engineering, Product, Design, Sales, Customer Success, Finance, People, and Security.
+
+The leadership team is:
+Chief Executive Officer: Meera Kulkarni
+Chief Technology Officer: Arjun Deshpande
+Chief People Officer: Leena Shah
+Chief Financial Officer: Vikram Iyer
+Head of Sales: Rohan Patel
+
+EMPLOYMENT TYPES
+
+Full-time employees work 40 hours a week and receive the full benefits in this handbook.
+Part-time employees work an agreed number of hours between 20 and 32 a week. Leave and the learning budget are pro-rated.
+Fixed-term employees are hired for a named project of 6 to 18 months. They receive the same leave as full-time employees for the length of the contract.
+Interns are hired for 12 or 24 weeks. Interns are paid a stipend of INR 25,000 per month. Interns do not receive parental leave or the pension match. Interns may work from home 1 day each week after the first 4 weeks.
+
+A contractor is not an employee. Contractors are not covered by leave, bonus, or insurance in this handbook. A contractor must not be given an @northwindlabs.com mailbox for longer than the statement of work.
+
+PROBATION
+
+Every new full-time and part-time employee serves a probation of 90 days. The manager holds a check-in on day 30 and day 60. Confirmation is decided in writing by day 85.
+
+During probation either side may end employment with 7 days of notice, or with pay in place of notice. After confirmation the notice periods in the NOTICE PERIODS section apply.
+
+Probation may be extended once, by 30 days, if the manager and the People partner both agree in writing. It cannot be extended a second time.
+
+WORKING HOURS
+
+Standard hours are 40 hours a week, Monday to Friday. The default office day is 09:30 to 18:30 with a 60-minute unpaid lunch.
+
+Core hours are 10:00 to 15:00 in the employee's local timezone. During core hours the employee must be reachable on Slack and must be available for meetings. Work outside core hours can be arranged with the manager, as long as the weekly total stays near 40 hours.
+
+Customer Success employees who cover US clients may choose a shift of 14:00 to 23:00 India time. That shift must be agreed in the offer letter or in a later written change.
+
+The company does not expect routine work on Saturday or Sunday. A manager cannot require weekend work more than 2 weekends in a calendar quarter unless the employee is on the paid on-call rota.
+
+REMOTE WORK
+
+Employees may work from home up to 3 days each week. The other 2 days are in-office anchor days. Engineering and Product use Tuesday and Thursday as anchor days. Sales, Customer Success, and Finance use Monday and Wednesday. People and Design choose their 2 anchor days with the manager at the start of each quarter.
+
+Remote work must be agreed with the employee's manager. A new joiner works from the office for the first 4 weeks, except for pre-approved travel.
+
+Employees may work from another city in India for up to 15 working days in a calendar year. The manager must approve the dates at least 5 working days before the first day. The employee remains on India payroll and India working hours.
+
+Work from outside India is limited to 10 working days in a calendar year and needs written approval from the manager and Security. The laptop must use the company VPN. Customer data must not be downloaded onto a personal device.
+
+The company does not pay for home internet. The company does provide the laptop, charger, headset, and a one-time home-office stipend described under EQUIPMENT.
+
+ATTENDANCE AND TIME OFF REQUESTS
+
+Planned leave must be entered in the HR tool at least 5 working days before the first day, except for sick leave. Leave of more than 5 consecutive working days must be requested at least 10 working days ahead.
+
+A manager should approve or decline leave within 2 working days. If the manager does not respond in 2 working days, the People partner may approve it.
+
+Unplanned absence must be reported to the manager on Slack or by phone before 10:30 local time on the first day. A medical certificate is required when sick leave lasts more than 2 consecutive working days.
+
+ANNUAL LEAVE
+
+Full-time employees receive 18 days of paid annual leave each calendar year, in addition to public holidays. Part-time employees receive a pro-rated amount, rounded up to the nearest half day.
+
+Leave is credited on 1 January. New joiners receive a pro-rated balance from the month they join. Someone who joins on or before the 15th of a month receives that month's credit. Someone who joins after the 15th starts credit the following month. Monthly credit is 1.5 days.
+
+Employees may carry forward up to 8 unused annual leave days into the next calendar year. Days above 8 expire on 31 December. Carried days must be used by 31 March of the following year or they expire.
+
+Annual leave cannot be encashed during employment. On exit, unused annual leave is paid with the full and final settlement, capped at 18 days.
+
+The minimum block that can be booked is half a day. Half a day means either the morning ending at 13:30 or the afternoon starting at 14:00.
+
+SICK LEAVE
+
+Full-time employees receive 10 days of paid sick leave each calendar year. Sick leave does not carry forward and is not paid out on exit.
+
+Sick leave can be used for the employee's own illness or for caring for a child, spouse, or parent who lives with the employee. Caring time is limited to 4 of the 10 days.
+
+If sick leave is exhausted, further illness is unpaid unless the employee chooses to use annual leave. The People partner must be told when unpaid sick leave begins.
+
+A medical certificate from a registered doctor is required after 2 consecutive sick days, and also when sick leave is used on the working day before or after a public holiday.
+
+PARENTAL LEAVE
+
+Employees are entitled to 16 weeks of parental leave. This applies to birth, adoption, and surrogacy. The 16 weeks are paid at 100 percent of base salary. They are available to every confirmed employee regardless of gender.
+
+Leave must be requested at least 4 weeks in advance. In a medical emergency the 4-week notice is waived and the People partner is told as soon as practical.
+
+The 16 weeks can be taken in one block or in two blocks. Each block must be at least 4 weeks. All parental leave must be finished within 12 months of the birth or placement.
+
+A birthing parent may start leave up to 2 weeks before the expected date. A non-birthing parent may start on or after the date of birth or placement.
+
+During parental leave the employee keeps health insurance, pension contributions, and the laptop. The learning stipend is paused. Annual leave continues to accrue.
+
+After parental leave the employee may request a temporary part-time schedule of 24 to 32 hours a week for up to 3 months. The manager and the People partner decide within 10 working days.
+
+PUBLIC HOLIDAYS
+
+Northwind Labs observes 12 paid public holidays each year. The People team publishes the list on the intranet by 15 December for the following year. Offices in Pune and Bengaluru share the same holiday list.
+
+Three of the 12 days are floating holidays. Each employee chooses their own 3 floating holidays in the HR tool. A floating holiday cannot be carried into the next year.
+
+If a public holiday falls on a Saturday or Sunday, it is not moved, and no extra weekday is granted, except when the published list already names a substitute weekday.
+
+TRAVEL
+
+Business travel needs manager approval before tickets are bought. Travel that costs more than INR 40,000 for one trip also needs Finance approval.
+
+Flights inside India under 6 hours are economy class. International flights over 6 hours may be premium economy if the ticket is booked at least 14 days ahead and the total premium is not more than 35 percent above economy.
+
+Trains may be booked in AC 2-tier or chair car. The travel policy allows train fare. Taxis and ride-hail are allowed between the office, the airport, the hotel, and the client site. Personal sightseeing is not reimbursed.
+
+Hotel caps per night, including tax, are INR 7,000 in Bengaluru, INR 6,000 in Pune and Mumbai, INR 8,000 in Delhi, and INR 9,000 in an international city. A higher cap needs Finance approval by email before check-in.
+
+Employees may keep frequent-flyer miles earned on business travel. Hotel loyalty points may also be kept. Upgrades bought with personal miles are allowed if the company is not charged.
+
+A travel advance of up to 80 percent of the approved estimate can be requested 7 days before departure. Unused advance must be returned within 10 working days of the return date.
+
+EXPENSES
+
+Expense claims are submitted in the finance tool within 15 working days of the spend. Claims submitted after 15 working days are paid only if the Finance controller approves a late claim. Claims older than 60 days are rejected.
+
+Receipts are required for any item above INR 200. A card statement alone is not a receipt. Meals need the names of the attendees when more than one person is claimed.
+
+Meal caps while travelling are INR 250 for breakfast, INR 400 for lunch, and INR 700 for dinner. Alcohol is not reimbursed. Client entertainment needs Sales director approval before the meal and has a cap of INR 2,500 per client per meal.
+
+Team meals in the office are not an expense claim. They are booked by the department coordinator against the team social budget. The team social budget is INR 1,000 per employee per quarter.
+
+The company credit card is issued only to employees who travel more than 4 times a quarter, and to budget owners. Personal spend on the company card must be marked in the tool within 5 working days and repaid in the next payroll.
+
+EQUIPMENT
+
+Every employee receives a laptop, a charger, and a headset on day 1. Engineering employees receive a laptop with at least 32 GB of memory. Other departments receive a laptop with at least 16 GB of memory.
+
+A one-time home-office stipend of INR 8,000 is paid in the first payroll after joining. It is meant for a desk, chair, or monitor. Receipts are not required. The stipend is taxable.
+
+A replacement laptop is issued when the device is older than 36 months, or earlier if Security or IT confirms it cannot be repaired. Lost or stolen equipment must be reported to it-help@northwindlabs.com and the manager within 24 hours. The employee files a police report for a stolen laptop before a replacement is ordered.
+
+On the last working day the employee returns the laptop, charger, headset, and access card to the office or by courier paid by the company. Data on the device is wiped by IT within 5 working days of return.
+
+Personal devices must not store customer documents, source code, or exports from the production database.
+
+INFORMATION SECURITY
+
+Every employee completes security training in the first 10 days and again every 12 months. Access to production systems stays blocked until the first training is finished.
+
+Passwords are managed in the company password manager. Reuse of a personal password is prohibited. Multi-factor authentication is required on email, GitHub, the HR tool, the finance tool, and the VPN.
+
+The VPN is required whenever a company laptop is used off the office network, including at home. Split tunnelling is disabled.
+
+Customer data is classified as Restricted. It may be shared only with people who have a business need and who already have access in the product. Sending Restricted data to a personal email address is a serious misconduct issue.
+
+A suspected phishing message is reported with the Slack shortcut /phish or by forwarding it to security@northwindlabs.com. Employees do not click links to "check" a suspicious message.
+
+USB storage is blocked on company laptops. Exceptions last at most 8 hours and are approved by Security.
+
+Incidents are reported as soon as they are noticed, including a lost laptop, a shared password, or data sent to the wrong person. There is no penalty for reporting a genuine mistake quickly. Hiding an incident is misconduct.
+
+ACCEPTABLE USE
+
+Company systems are for company work. Limited personal use is allowed if it does not affect work, does not break the law, and does not use excessive storage or bandwidth.
+
+The following are prohibited: installing unlicensed software, mining cryptocurrency, scraping a site against its terms, running a personal business on company systems, and storing offensive or illegal material.
+
+The company may review logs and mailbox content when Security, Legal, or People has a documented reason. Review is approved by the Chief People Officer or the Head of Security. Silent monitoring of webcams is not allowed.
+
+AI tools that are not on the approved list must not receive customer names, source code, contracts, or employee personal data. The approved list is maintained by Security and is posted on the intranet. As of 1 January 2026 the approved assistants are the internal KnowFlow workspace and the company GitHub Copilot licence.
+
+CODE OF CONDUCT
+
+Employees treat colleagues, candidates, and customers with respect. Harassment, bullying, and discrimination are misconduct. This includes conduct on Slack, in code review, at offsites, and on work travel.
+
+A complaint can be made to the manager, to any People partner, or by email to conduct@northwindlabs.com. A complaint about a People partner goes to the Chief Executive Officer. Anonymous complaints are accepted when there is enough detail to investigate.
+
+The company aims to acknowledge a complaint within 2 working days and to complete an investigation within 20 working days. The person who reported it is told when the investigation has closed. They are not always told the disciplinary outcome of another employee.
+
+Retaliation against someone who raised a concern in good faith is itself misconduct and can lead to dismissal.
+
+GIFTS AND CONFLICTS
+
+An employee may accept a gift or hospitality worth up to INR 2,000 from a client, candidate, or supplier. Anything above INR 2,000 is declined or, if declining would offend, is accepted and handed to the People team for a team raffle.
+
+Cash, gift cards, and loans from a supplier or client are never accepted.
+
+An employee who wants to do paid work outside Northwind Labs tells the People partner in writing first. Outside work is refused when it competes with Northwind Labs, uses company time, or uses company data. Open-source work in the employee's own time is allowed if no company code or customer information is included.
+
+A romantic relationship in which one person can influence the other's pay, review, or assignment must be disclosed to the People partner. The reporting line is then changed.
+
+PERFORMANCE REVIEWS
+
+Formal reviews happen twice a year, in April and in October. Each review has a self-review, a manager review, and at least one peer review.
+
+Ratings are Exceeds, Meets, and Developing. A rating of Developing starts a 60-day support plan with weekly check-ins. At the end of the 60 days the rating is updated. Two consecutive Developing ratings after a support plan can lead to exit, with the notice in the NOTICE PERIODS section.
+
+Promotion decisions are made in May and November. A promotion needs the manager's recommendation, a calibration panel, and budget sign-off from Finance. Promotions are not backdated. The new pay starts on the 1st of the month after the decision.
+
+BONUS
+
+The annual bonus target is 10 percent of annual base salary for employees in Engineering, Product, Design, People, Finance, and Security. The target is 15 percent for Customer Success. The target is 20 percent for Sales, paid as variable compensation on the sales plan rather than as this bonus.
+
+The company pool is funded when annual recurring revenue reaches at least 90 percent of the board plan. At 90 percent the pool is 50 percent funded. At 100 percent the pool is 100 percent funded. At 120 percent or more the pool is 130 percent funded. Between those points Finance publishes a straight-line figure.
+
+Individual payout is the target percentage times base salary times the pool factor times a personal factor. The personal factor is 1.2 for Exceeds, 1.0 for Meets, and 0.0 for Developing.
+
+Bonus is paid with the June payroll for the fiscal year that ended on 31 March. An employee who joined after 31 December of that fiscal year is not eligible. An employee who leaves before the June payroll date is not eligible, unless the exit is a company redundancy.
+
+LEARNING BUDGET
+
+Each full-time employee has a learning budget of INR 20,000 per calendar year. Part-time employees receive INR 12,000. Interns receive INR 5,000.
+
+The budget covers courses, certifications, books, and conference tickets. It does not cover travel to the conference. Conference travel uses the TRAVEL section and needs separate approval.
+
+A course above INR 8,000 needs manager approval before purchase. A certification exam fee can be claimed twice if the first attempt fails. A third attempt is not reimbursed.
+
+Unused learning budget expires on 31 December. It does not carry forward and is not paid out.
+
+BENEFITS
+
+Health insurance starts on the joining date. It covers the employee, a spouse, and up to 2 children. Parents can be added if the employee pays the extra premium through payroll. The sum insured is INR 5,00,000 per family floater. The room-rent cap is a single private room.
+
+The company pays the employee premium. Pre-existing conditions are covered after a waiting period of 90 days, which the insurer counts from the joining date.
+
+Group term life insurance is 2 times annual base salary, paid by the company. The nominee is recorded in the HR tool in the first week.
+
+The pension scheme is the National Pension System. The company matches employee contributions up to 10 percent of base salary. The match starts after confirmation, not during probation. The employee may contribute more without a further match.
+
+A wellness allowance of INR 6,000 per year can be claimed for a gym, a sport, or a mental-health session. Receipts are required. The allowance is taxable.
+
+PAY DATES AND DEDUCTIONS
+
+Salaries are paid monthly on the last working day of the month. If that day is a bank holiday, pay is sent on the previous working day.
+
+Payslips are published in the HR tool by the 2nd working day of the next month. Questions about a payslip go to payroll@northwindlabs.com within 10 working days.
+
+Statutory deductions include income tax, employee provident fund, and professional tax. The provident fund employee contribution is 12 percent of basic salary. Basic salary is 40 percent of cost to company.
+
+Salary advances are not offered. A hardship loan of up to 1 month of base salary may be approved by the Chief Financial Officer and is recovered over 3 payrolls.
+
+NOTICE PERIODS
+
+After confirmation, the notice period is:
+Individual contributors: 30 days
+Managers: 60 days
+Directors and above: 90 days
+
+The company may pay salary in place of notice, in full or in part. The employee may ask to leave before the end of notice. The manager and the People partner decide. If they agree, unused notice is not paid as extra salary. Garden leave can be used for Security or client-sensitive roles. During garden leave the employee is paid and must remain available but does not attend work.
+
+An employee who does not serve the agreed notice and has not been released in writing can have the shortfall deducted from the full and final settlement, up to the amount the law allows.
+
+EXIT
+
+A resignation is sent by email to the manager and to the People partner. The notice period starts on the day the People partner confirms receipt.
+
+The exit checklist covers return of equipment, transfer of documents, a knowledge handover of at least 5 working days for individual contributors, and removal from customer calls from the date the manager names.
+
+Full and final settlement is paid within 45 days of the last working day. It includes unpaid salary, approved expenses, and unused annual leave up to the cap of 18 days. It does not include unused sick leave, unused learning budget, or a bonus that has not yet reached its payroll date.
+
+A relieving letter and an experience letter are issued within 10 working days of the last working day if equipment has been returned and no investigation is open.
+
+CONFIDENTIALITY
+
+Employees keep company information, customer information, and unpublished product plans confidential during employment and for 12 months after the last working day.
+
+This does not stop an employee from reporting illegal conduct to a regulator or from discussing their own wages with colleagues. The company does not require permission for those conversations.
+
+Open-source contributions that include company code need written approval from the Chief Technology Officer.
+
+DATA RETENTION
+
+Employee files are kept for 7 years after the last working day. Recruitment records for people who are not hired are kept for 12 months and then deleted.
+
+Customer documents uploaded into internal tools are kept for the life of the contract and for 24 months after the contract ends, unless the contract requires earlier deletion.
+
+Chat logs in Slack are retained for 24 months. Email is retained for 36 months. Security logs are retained for 12 months.
+
+A customer deletion request is handled by Security within 30 days. Employees do not delete production data themselves.
+
+WHISTLEBLOWING
+
+An employee who believes the company or a colleague has broken the law, or has hidden a security incident, may write to whistle@northwindlabs.com. That mailbox is read by an external counsel, not by the People team.
+
+Reports can be anonymous. Where the employee leaves a contact, counsel acknowledges the report within 5 working days. The employee is protected from retaliation in the same way as under the CODE OF CONDUCT section.
+
+This path is for serious concerns. Everyday complaints about workload or a colleague's manner go to the manager or to conduct@northwindlabs.com.
+
+OFFICES AND VISITORS
+
+The Pune office is open from 08:30 to 20:00 on working days. The Bengaluru office is open from 08:30 to 20:00 on working days. Badge access after 20:00 needs a same-day Slack approval from the manager to facilities@northwindlabs.com.
+
+Visitors sign in at reception and are escorted. A visitor laptop is not connected to the office network. Guest Wi-Fi is the only network offered to visitors. The guest password is rotated every Monday by IT.
+
+Meeting rooms are booked in the calendar. A room held for more than 15 minutes without attendees is released. The Pune boardroom, Lotus-1, holds 12 people. The Bengaluru boardroom, Prestige-1, holds 10 people.
+
+OFFSITES
+
+Each department may hold one offsite per year. The budget is INR 6,000 per attending employee, including stay and activities, and excluding the travel caps in the TRAVEL section. Alcohol at an offsite is optional and is not paid by the company.
+
+Attendance at an offsite is working time. An employee who cannot attend because of leave or a client commitment is not required to use annual leave to skip it.
+
+INTERNAL JOB MOVES
+
+An employee may apply for an internal role after 6 months in the current role, or earlier with the current manager's written support. The hiring manager tells the current manager before an offer is made.
+
+A successful internal move has a transition of 15 to 30 days. Pay changes follow the PROMOTION or a lateral band decision and start on the 1st of the next month.
+
+EQUAL OPPORTUNITY
+
+Hiring, pay, review, and promotion decisions are based on the work. The company does not discriminate on the basis of gender, caste, religion, disability, age, sexual orientation, pregnancy, or marital status.
+
+A candidate or employee who needs a reasonable adjustment contacts the People partner. Adjustments can include screen-reader compatible tools, captioned meetings, a modified chair, or a change to anchor days. The request is answered within 10 working days.
+
+GRIEVANCES
+
+A grievance that is not a conduct complaint is raised with the manager first. If it is not resolved in 10 working days, the employee may escalate to the People partner. The People partner replies within 10 working days.
+
+If the employee is still not satisfied, a written appeal goes to the Chief People Officer. The Chief People Officer's decision is given within 15 working days and is final inside the company. The employee can still use any right they have under the law.
+
+DOCUMENT CONTROL
+
+Version 3.0 was published on 1 January 2025. Version 3.1 on 1 July 2025 raised the home-office stipend from INR 5,000 to INR 8,000. Version 3.2 on 1 January 2026 raised annual leave from 15 days to 18 days and set parental leave at 16 weeks for every confirmed employee.
+
+Questions about this handbook go to people@northwindlabs.com. A change to leave, pay, or notice is announced at least 15 days before it takes effect.

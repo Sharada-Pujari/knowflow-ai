@@ -1,6 +1,6 @@
 """Accounts. One admin is configured. Employees wait for approval."""
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,7 +9,7 @@ from app.core.deps import get_current_user, get_optional_user, require_admin
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.models import AuditLog, User
 from app.db.session import get_db
-from app.schemas.auth import AccountRequestOut, AuditOut, LoginRequest, RegisterRequest, TokenOut, UserOut
+from app.schemas.auth import AccountRequestOut, ApproveRequest, AuditOut, LoginRequest, RegisterRequest, TokenOut, UserOut
 from app.services.audit import record
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -107,11 +107,18 @@ def list_users(db: Session = Depends(get_db), _: User = Depends(require_admin)) 
 
 
 @router.post("/users/{user_id}/approve", response_model=UserOut)
-def approve_user(user_id: str, db: Session = Depends(get_db), actor: User = Depends(require_admin)) -> UserOut:
+def approve_user(
+    user_id: str,
+    body: ApproveRequest = Body(default_factory=ApproveRequest),
+    db: Session = Depends(get_db),
+    actor: User = Depends(require_admin),
+) -> UserOut:
     user = _load_user(db, user_id)
     user.status = "active"
     if user.role not in {"employee", "analyst"}:
         user.role = "employee"
+    if body.department is not None:
+        user.department = body.department
     db.commit()
     db.refresh(user)
     record(db, "account_approved", user.id, user.email, actor.id)

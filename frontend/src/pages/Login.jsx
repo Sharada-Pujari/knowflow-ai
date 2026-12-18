@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { api, setToken } from "../api";
+import { DEPARTMENTS } from "../departments";
 
 export default function Login({ onSuccess }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
-  const [department, setDepartment] = useState("General");
+  const [department, setDepartment] = useState("HR");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,7 +57,11 @@ export default function Login({ onSuccess }) {
               </label>
               <label className="block text-sm text-[var(--muted)]">
                 Department
-                <input className="field mt-1" value={department} onChange={(event) => setDepartment(event.target.value)} required />
+                <select className="field mt-1" value={department} onChange={(event) => setDepartment(event.target.value)} required>
+                  {DEPARTMENTS.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
               </label>
             </>
           )}
