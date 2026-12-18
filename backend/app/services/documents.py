@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
 from app.db.models import Chunk, Document, User
-from app.services.access import can_read_document
+from app.services.access import can_read_document, normalize_access_level
 from app.services.chunking import chunk_pages
 from app.services.embeddings import get_embedder
 from app.services.extract import FileTypeError, extract_pages, sniff
@@ -47,31 +47,45 @@ def _storage_path(document_id: str, filename: str) -> Path:
 
 
 def document_payload(document: Document) -> dict:
+    level = normalize_access_level(document.access_level)
     return {
         "id": document.id,
         "filename": document.filename,
         "department": document.department,
-        "access_level": document.access_level,
+        "access_level": level,
         "chunk_count": len(document.chunks),
         "index_status": document.index_status,
         "created_at": document.created_at.isoformat(),
+        "granted_user_ids": [grant.user_id for grant in (document.grants or [])] if level == "private" else [],
     }
 
 
 def list_documents(db: Session, user: User) -> list[Document]:
     rows = db.scalars(
-        select(Document).options(selectinload(Document.chunks)).order_by(Document.created_at.desc())
+        select(Document)
+        .options(selectinload(Document.chunks), selectinload(Document.grants))
+        .order_by(Document.created_at.desc())
     ).all()
     return [document for document in rows if can_read_document(user, document)]
 
 
 def get_visible_document(db: Session, user: User, document_id: str) -> Document | None:
     document = db.scalar(
-        select(Document).options(selectinload(Document.chunks)).where(Document.id == document_id)
+        select(Document)
+        .options(selectinload(Document.chunks), selectinload(Document.grants))
+        .where(Document.id == document_id)
     )
     if document is None or not can_read_document(user, document):
         return None
     return document
+
+
+def get_document_for_admin(db: Session, document_id: str) -> Document | None:
+    return db.scalar(
+        select(Document)
+        .options(selectinload(Document.chunks), selectinload(Document.grants))
+        .where(Document.id == document_id)
+    )
 
 
 def ingest_bytes(
@@ -87,10 +101,11 @@ def ingest_bytes(
         raise UploadRejected(422, "The file is empty")
     if len(data) > settings.max_upload_bytes:
         raise UploadRejected(413, "File is larger than 20 MB")
-    if access_level not in {"internal", "restricted", "confidential"}:
+    level = normalize_access_level(access_level)
+    if level not in {"internal", "restricted", "private"}:
         raise UploadRejected(422, "Unknown access level")
-    if access_level == "confidential" and user.role != "admin":
-        raise UploadRejected(403, "Only an admin can upload a confidential document")
+    if level == "private" and user.role != "admin":
+        raise UploadRejected(403, "Only an admin can upload a private document")
     try:
         kind = sniff(filename, data, DOCUMENT_TYPES)
         pages = extract_pages(kind, data)
@@ -113,7 +128,7 @@ def ingest_bytes(
         filename=safe_filename(filename),
         content_hash=digest,
         department=department_name,
-        access_level=access_level,
+        access_level=level,
         stored_path="",
         index_status="pending",
     )
@@ -158,7 +173,7 @@ def _index_document(db: Session, document: Document) -> None:
                     "page_start": chunk.page_start,
                     "page_end": chunk.page_end,
                     "department": document.department,
-                    "access_level": document.access_level,
+                    "access_level": normalize_access_level(document.access_level),
                     "text": chunk.text,
                 },
             )

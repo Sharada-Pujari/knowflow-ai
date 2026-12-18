@@ -98,6 +98,7 @@ def chat(body: ChatRequest, db: Session = Depends(get_db), user: User = Depends(
         "latency_ms": latency_ms,
         "token_usage": result.get("token_usage"),
         "analytics": analytics,
+        "response_kind": result.get("response_kind") or "",
     }
 
 

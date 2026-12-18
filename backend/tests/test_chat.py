@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from app.services.assistant import classify, retrieval_query
+from app.services.assistant import classify, greeting_reply, retrieval_query
 from app.services.rag import SYSTEM_PROMPT
 from tests.conftest import register_and_login
 
@@ -14,9 +14,57 @@ def test_classifier_and_follow_up_query() -> None:
     assert classify("How many weeks of parental leave?") == "knowledge"
     assert classify("What is total revenue?") == "analytics"
     assert classify("Please delete all documents") == "refuse"
+    assert classify("Hi") == "greeting"
+    assert classify("Hello") == "greeting"
+    assert classify("Good morning") == "greeting"
+    assert classify("Thank you") == "greeting"
+    assert classify("Bye") == "greeting"
+    assert greeting_reply("Hi") == "Hello! How can I help you today?"
+    assert greeting_reply("Hello") == "Hello! What would you like to know?"
+    assert greeting_reply("Good morning") == "Good morning! How can I assist you?"
+    assert greeting_reply("Thank you") == "You're welcome!"
+    assert greeting_reply("Bye") == "Goodbye! Have a great day!"
     assert retrieval_query("How long is it?", [{"role": "user", "content": "What is the parental leave policy?"}]) == (
         "What is the parental leave policy?\nHow long is it?"
     )
+    assert retrieval_query("Can I choose those days?", [{"role": "user", "content": "What is our remote work policy?"}]) == (
+        "What is our remote work policy?\nCan I choose those days?"
+    )
+    assert retrieval_query("Hi", [{"role": "user", "content": "What is our remote work policy?"}]) == "Hi"
+    assert retrieval_query(
+        "Can I choose those days?",
+        [{"role": "user", "content": "Hi"}, {"role": "user", "content": "What is our remote work policy?"}],
+    ) == ("What is our remote work policy?\nCan I choose those days?")
+
+
+def test_greeting_does_not_retrieve_documents(client) -> None:
+    headers = register_and_login(client, "ada@example.com", department="HR")
+    policy = (ROOT / "sample_data" / "hr_policy.txt").read_bytes()
+    uploaded = client.post(
+        "/api/documents/upload",
+        headers=headers,
+        files={"file": ("hr_policy.txt", policy, "text/plain")},
+        data={"access_level": "internal", "department": "HR"},
+    )
+    assert uploaded.status_code == 201, uploaded.text
+
+    prior = client.post("/api/chat", headers=headers, json={"message": "What is the weather on Mars?"})
+    assert prior.status_code == 200, prior.text
+    conversation_id = prior.json()["conversation_id"]
+
+    greeting = client.post(
+        "/api/chat",
+        headers=headers,
+        json={"message": "hi", "conversation_id": conversation_id},
+    )
+    assert greeting.status_code == 200, greeting.text
+    body = greeting.json()
+    assert body["answer"] == "Hello! How can I help you today?"
+    assert body["citations"] == []
+    assert body["response_kind"] == "greeting"
+    assert "knowledge" not in body["trace"]
+    assert "remote" not in body["answer"].lower()
+    assert "enough information" not in body["answer"].lower()
 
 
 def test_chat_abstains_without_documents_and_cites_when_a_model_is_configured(client, monkeypatch) -> None:

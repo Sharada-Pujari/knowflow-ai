@@ -99,23 +99,24 @@ def test_page_numbers_from_txt_pdf_and_docx(client) -> None:
     assert docx_upload.status_code == 201, docx_upload.text
 
 
-def test_employee_cannot_see_confidential_or_delete_without_approval(client) -> None:
+def test_employee_cannot_see_private_or_delete_without_approval(client) -> None:
     admin = _admin(client)
     employee = _employee(client, admin)
     secret = client.post(
         "/api/documents/upload",
         headers=admin,
         files={"file": ("secret.txt", b"The acquisition code name is Blue Heron.", "text/plain")},
-        data={"access_level": "confidential", "department": "Finance"},
+        data={"access_level": "private", "department": "Finance"},
     )
     assert secret.status_code == 201, secret.text
+    assert secret.json()["access_level"] == "private"
     document_id = secret.json()["id"]
 
     denied = client.post(
         "/api/documents/upload",
         headers=employee,
-        files={"file": ("nope.txt", b"Employees cannot mark this confidential.", "text/plain")},
-        data={"access_level": "confidential"},
+        files={"file": ("nope.txt", b"Employees cannot mark this private.", "text/plain")},
+        data={"access_level": "private"},
     )
     assert denied.status_code == 403
     visible = client.get("/api/documents", headers=employee)
@@ -129,6 +130,78 @@ def test_employee_cannot_see_confidential_or_delete_without_approval(client) -> 
     approved = client.post(f"/api/approvals/{pending.json()['approval_id']}/approve", headers=admin)
     assert approved.status_code == 200
     assert client.get("/api/documents", headers=admin).json() == []
+
+
+def test_private_document_needs_explicit_grant_even_for_same_department(client) -> None:
+    admin = _admin(client)
+    hr = _employee(client, admin, department="HR")
+    sales = client.post(
+        "/api/auth/register",
+        headers=admin,
+        json={
+            "email": "cy@example.com",
+            "name": "Cy",
+            "password": "password123",
+            "role": "employee",
+            "department": "Sales",
+        },
+    )
+    assert sales.status_code == 201
+    sales_headers = {"Authorization": f"Bearer {sales.json()['access_token']}"}
+
+    internal = client.post(
+        "/api/documents/upload",
+        headers=admin,
+        files={"file": ("hr_internal.txt", b"Internal HR note: annual leave is 18 days.", "text/plain")},
+        data={"access_level": "internal", "department": "HR"},
+    )
+    assert internal.status_code == 201
+    private = client.post(
+        "/api/documents/upload",
+        headers=admin,
+        files={"file": ("hr_salary.txt", b"Private HR note: salary bands stay confidential.", "text/plain")},
+        data={"access_level": "private", "department": "HR"},
+    )
+    assert private.status_code == 201
+    private_id = private.json()["id"]
+    restricted = client.post(
+        "/api/documents/upload",
+        headers=admin,
+        files={"file": ("hr_restricted.txt", b"Restricted HR note: only HR may read this leave detail.", "text/plain")},
+        data={"access_level": "restricted", "department": "HR"},
+    )
+    assert restricted.status_code == 201
+
+    hr_docs = {row["filename"] for row in client.get("/api/documents", headers=hr).json()}
+    assert "hr_internal.txt" in hr_docs
+    assert "hr_restricted.txt" in hr_docs
+    assert "hr_salary.txt" not in hr_docs
+
+    sales_docs = {row["filename"] for row in client.get("/api/documents", headers=sales_headers).json()}
+    assert "hr_internal.txt" in sales_docs
+    assert "hr_restricted.txt" not in sales_docs
+    assert "hr_salary.txt" not in sales_docs
+
+    granted = client.post(
+        f"/api/documents/{private_id}/grants",
+        headers=admin,
+        json={"email": "bea@example.com"},
+    )
+    assert granted.status_code == 201, granted.text
+    hr_docs = {row["filename"] for row in client.get("/api/documents", headers=hr).json()}
+    assert "hr_salary.txt" in hr_docs
+    assert "hr_salary.txt" not in {row["filename"] for row in client.get("/api/documents", headers=sales_headers).json()}
+
+    revoked = client.delete(f"/api/documents/{private_id}/grants/{granted.json()['user_id']}", headers=admin)
+    assert revoked.status_code == 200
+    assert "hr_salary.txt" not in {row["filename"] for row in client.get("/api/documents", headers=hr).json()}
+
+    assert client.get("/api/documents", headers=admin).json()
+    assert {row["filename"] for row in client.get("/api/documents", headers=admin).json()} >= {
+        "hr_internal.txt",
+        "hr_salary.txt",
+        "hr_restricted.txt",
+    }
 
 
 def test_reindex_picks_up_edited_source_text(client) -> None:

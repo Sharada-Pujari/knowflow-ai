@@ -64,7 +64,13 @@ def reciprocal_rank_fusion(ranked_lists: list[list[str]], k: int = 60) -> list[s
 
 
 def visible_chunks(db: Session, user: User) -> list[Chunk]:
-    rows = db.scalars(select(Chunk).options(selectinload(Chunk.document))).all()
+    from app.db.models import Document
+
+    rows = db.scalars(
+        select(Chunk).options(
+            selectinload(Chunk.document).selectinload(Document.grants),
+        )
+    ).all()
     return [chunk for chunk in rows if can_read_document(user, chunk.document)]
 
 

@@ -27,7 +27,7 @@ def test_rerank_uses_the_supplied_scores() -> None:
     assert [chunk.text for chunk in ordered] == ["high", "low"]
 
 
-def test_search_finds_the_policy_and_hides_a_confidential_file(client) -> None:
+def test_search_finds_the_policy_and_hides_a_private_file(client) -> None:
     admin = register_and_login(client, "ada@example.com", department="HR")
     employee = client.post(
         "/api/auth/register",
@@ -41,6 +41,18 @@ def test_search_finds_the_policy_and_hides_a_confidential_file(client) -> None:
         },
     )
     assert employee.status_code == 201
+    hr_employee = client.post(
+        "/api/auth/register",
+        headers=admin,
+        json={
+            "email": "cy@example.com",
+            "name": "Cy",
+            "password": "password123",
+            "role": "employee",
+            "department": "HR",
+        },
+    )
+    assert hr_employee.status_code == 201
     policy = client.post(
         "/api/documents/upload",
         headers=admin,
@@ -52,9 +64,10 @@ def test_search_finds_the_policy_and_hides_a_confidential_file(client) -> None:
         "/api/documents/upload",
         headers=admin,
         files={"file": ("secret.txt", b"The acquisition code name is Blue Heron.", "text/plain")},
-        data={"access_level": "confidential"},
+        data={"access_level": "private", "department": "HR"},
     )
     assert secret.status_code == 201, secret.text
+    secret_id = secret.json()["id"]
 
     db = SessionLocal()
     try:
@@ -66,5 +79,24 @@ def test_search_finds_the_policy_and_hides_a_confidential_file(client) -> None:
         assert "secret.txt" not in names
         irrelevant = search(db, reader, "What is the weather on Mars this weekend?")
         assert irrelevant == []
+
+        hr_reader = db.query(User).filter(User.email == "cy@example.com").one()
+        private_hits = search(db, hr_reader, "acquisition code name Blue Heron")
+        assert all(chunk.document.filename != "secret.txt" for chunk in private_hits)
+    finally:
+        db.close()
+
+    granted = client.post(
+        f"/api/documents/{secret_id}/grants",
+        headers=admin,
+        json={"email": "cy@example.com"},
+    )
+    assert granted.status_code == 201, granted.text
+
+    db = SessionLocal()
+    try:
+        hr_reader = db.query(User).filter(User.email == "cy@example.com").one()
+        allowed = search(db, hr_reader, "acquisition code name Blue Heron")
+        assert any(chunk.document.filename == "secret.txt" for chunk in allowed)
     finally:
         db.close()

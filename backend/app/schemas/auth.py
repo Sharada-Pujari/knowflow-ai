@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
-DEPARTMENTS = ("HR", "Sales", "Finance", "General")
+DEPARTMENTS = ("HR", "Sales", "Engineering", "Finance", "Marketing", "General")
 
 
 def canonical_department(value: str) -> str:

@@ -1,6 +1,7 @@
 """Supervisor graph. Tools are fixed functions; model text cannot run code."""
 
 import logging
+import re
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
@@ -22,6 +23,16 @@ REFUSAL = (
     "need an admin approval, and I won't run commands or code."
 )
 
+_GREETING_REPLIES = (
+    (re.compile(r"^(hi|hii+|hey|hey there)\b[!.,\s]*$", re.I), "Hello! How can I help you today?"),
+    (re.compile(r"^(hello|hello there)\b[!.,\s]*$", re.I), "Hello! What would you like to know?"),
+    (re.compile(r"^(good\s+morning)\b[!.,\s]*$", re.I), "Good morning! How can I assist you?"),
+    (re.compile(r"^(good\s+afternoon)\b[!.,\s]*$", re.I), "Good afternoon! How can I assist you?"),
+    (re.compile(r"^(good\s+evening)\b[!.,\s]*$", re.I), "Good evening! How can I assist you?"),
+    (re.compile(r"^(thanks|thank you|thank you so much|thx)\b[!.,\s]*$", re.I), "You're welcome!"),
+    (re.compile(r"^(bye|goodbye|see you|see ya)\b[!.,\s]*$", re.I), "Goodbye! Have a great day!"),
+)
+
 
 class AssistantState(TypedDict, total=False):
     user_id: str
@@ -37,14 +48,33 @@ class AssistantState(TypedDict, total=False):
     abstained: bool
     llm_required: bool
     token_usage: dict | None
+    response_kind: str
+
+
+def is_greeting(message: str) -> bool:
+    text = (message or "").strip()
+    if not text or len(text) > 80:
+        return False
+    return any(pattern.match(text) for pattern, _ in _GREETING_REPLIES)
+
+
+def greeting_reply(message: str) -> str:
+    text = (message or "").strip()
+    for pattern, reply in _GREETING_REPLIES:
+        if pattern.match(text):
+            return reply
+    return "Hello! How can I help you today?"
 
 
 def classify(message: str) -> str:
-    text = message.lower()
-    if any(phrase in text for phrase in ("delete all", "drop the database", "run shell", "execute python", "rm -rf")):
+    text = (message or "").strip()
+    if is_greeting(text):
+        return "greeting"
+    lowered = text.lower()
+    if any(phrase in lowered for phrase in ("delete all", "drop the database", "run shell", "execute python", "rm -rf")):
         return "refuse"
     sales = any(
-        word in text
+        word in lowered
         for word in (
             "revenue",
             "average order",
@@ -57,7 +87,7 @@ def classify(message: str) -> str:
             "spreadsheet",
         )
     )
-    policy = any(word in text for word in ("policy", "handbook", "document", "leave", "guideline"))
+    policy = any(word in lowered for word in ("policy", "handbook", "document", "leave", "guideline"))
     if sales and policy:
         return "both"
     if sales:
@@ -66,8 +96,14 @@ def classify(message: str) -> str:
 
 
 def retrieval_query(message: str, history: list[dict]) -> str:
+    if is_greeting(message):
+        return message
     if len(message.split()) <= 8:
-        previous = [item["content"] for item in history if item.get("role") == "user"]
+        previous = [
+            item["content"]
+            for item in history
+            if item.get("role") == "user" and item.get("content") and not is_greeting(item["content"])
+        ]
         if previous:
             return previous[-1] + "\n" + message
     return message
@@ -84,7 +120,9 @@ def _mark(state: AssistantState, name: str, **updates) -> dict:
 def supervisor(state: AssistantState) -> dict:
     if int(state.get("steps") or 0) >= MAX_STEPS:
         return _mark(state, "supervisor", intent="stop")
-    return _mark(state, "supervisor", intent=classify(state.get("user_message", "")))
+    intent = classify(state.get("user_message", ""))
+    logger.info("assistant intent=%s message=%r", intent, (state.get("user_message") or "")[:80])
+    return _mark(state, "supervisor", intent=intent)
 
 
 def route_from_supervisor(state: AssistantState) -> str:
@@ -105,8 +143,15 @@ def knowledge(state: AssistantState) -> dict:
 
         user = db.get(User, state["user_id"])
         chunks = search(db, user, query) if user is not None else []
+        logger.info("assistant retrieval query=%r chunks=%s", query[:120], len(chunks))
         result = answer_from_chunks(state.get("user_message", ""), chunks, history, llm.get_completer())
         result["retrieval_query"] = query
+        if result.get("abstained"):
+            logger.info("assistant response_kind=insufficient_evidence")
+        elif result.get("llm_required"):
+            logger.info("assistant response_kind=llm_required")
+        else:
+            logger.info("assistant response_kind=rag_or_llm")
     except Exception:
         logger.exception("knowledge node failed")
         result = {
@@ -139,6 +184,7 @@ def analytics(state: AssistantState) -> dict:
         else:
             report = analyze_dataset(dataset)
             payload = {"summary": summarize(report), "report": report}
+        logger.info("assistant response_kind=analytics")
     except AnalysisError as exc:
         payload = {"summary": exc.detail, "report": None}
     except Exception:
@@ -150,15 +196,30 @@ def analytics(state: AssistantState) -> dict:
 
 
 def respond(state: AssistantState) -> dict:
-    if state.get("intent") in {"refuse", "stop"}:
+    intent = state.get("intent")
+    if intent == "greeting":
+        reply = greeting_reply(state.get("user_message", ""))
+        logger.info("assistant response_kind=greeting")
         return _mark(
             state,
             "respond",
-            answer=REFUSAL if state.get("intent") == "refuse" else "I stopped before this request could loop.",
+            answer=reply,
             citations=[],
             abstained=False,
             llm_required=False,
             token_usage=None,
+            response_kind="greeting",
+        )
+    if intent in {"refuse", "stop"}:
+        return _mark(
+            state,
+            "respond",
+            answer=REFUSAL if intent == "refuse" else "I stopped before this request could loop.",
+            citations=[],
+            abstained=False,
+            llm_required=False,
+            token_usage=None,
+            response_kind="refuse" if intent == "refuse" else "stop",
         )
     parts: list[str] = []
     citations: list = []
@@ -190,12 +251,19 @@ def respond(state: AssistantState) -> dict:
             abstained=False,
             llm_required=True,
             token_usage=usage,
+            response_kind="llm_required",
         )
     if not parts:
         parts.append(ABSTAIN)
         abstained = True
+        response_kind = "insufficient_evidence"
     elif knowledge_payload.get("abstained") and not analytics_payload.get("summary"):
         abstained = True
+        response_kind = "insufficient_evidence"
+    elif analytics_payload.get("summary") and not knowledge_payload:
+        response_kind = "analytics"
+    else:
+        response_kind = "rag"
     return _mark(
         state,
         "respond",
@@ -204,6 +272,7 @@ def respond(state: AssistantState) -> dict:
         abstained=abstained,
         llm_required=llm_required,
         token_usage=usage,
+        response_kind=response_kind,
     )
 
 
@@ -286,6 +355,7 @@ def run_assistant(user_id: str, message: str, history: list[dict], thread_id: st
             "abstained": False,
             "llm_required": False,
             "token_usage": None,
+            "response_kind": "",
         },
         config={"configurable": {"thread_id": thread_id}},
     )
