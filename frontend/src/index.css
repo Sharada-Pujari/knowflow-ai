@@ -35,6 +35,15 @@ select {
   border-radius: 16px;
 }
 
+.ask-result-grid {
+  align-items: start;
+}
+
+.ask-result-grid > * {
+  align-self: start;
+  height: fit-content;
+}
+
 .field {
   width: 100%;
   border-radius: 10px;

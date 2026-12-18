@@ -140,64 +140,77 @@ export default function Ask() {
       {notice && <p className="mt-3 text-sm text-emerald-300">{notice}</p>}
 
       {latest && (
-        <div ref={threadRef} className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <article className="panel p-5">
-            <div className="flex items-start gap-3">
-              <Avatar name={user.name} />
-              <div>
-                <p className="font-medium">{latest.question}</p>
-                <p className="text-xs text-[var(--muted)]">Today · {latest.askedAt}</p>
+        <div ref={threadRef} className="ask-result-grid mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-4">
+            <article className="panel p-5">
+              <div className="flex items-start gap-3">
+                <Avatar name={user.name} />
+                <div>
+                  <p className="font-medium">{latest.question}</p>
+                  <p className="text-xs text-[var(--muted)]">Today · {latest.askedAt}</p>
+                </div>
               </div>
-            </div>
-            <div className="mt-5 flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#243056] text-[#b7b0ff]">
-                <Icon name="spark" />
-              </span>
-              <div>
-                <p className="text-sm font-medium">KnowFlow answer</p>
-                <p className="text-xs text-[var(--muted)]">{latencyLabel(latest.latency_ms)}</p>
+              <div className="mt-5 flex items-center gap-3">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#243056] text-[#b7b0ff]">
+                  <Icon name="spark" />
+                </span>
+                <div>
+                  <p className="text-sm font-medium">KnowFlow answer</p>
+                  <p className="text-xs text-[var(--muted)]">{latencyLabel(latest.latency_ms)}</p>
+                </div>
+                <span className={`ml-auto rounded-full px-2 py-1 text-xs ${latest.pending || latest.needsModel || latest.abstained ? "bg-amber-500/15 text-amber-200" : "bg-emerald-500/15 text-emerald-200"}`}>
+                  {evidenceLabel(latest)}
+                </span>
               </div>
-              <span className={`ml-auto rounded-full px-2 py-1 text-xs ${latest.pending || latest.needsModel || latest.abstained ? "bg-amber-500/15 text-amber-200" : "bg-emerald-500/15 text-emerald-200"}`}>
-                {evidenceLabel(latest)}
-              </span>
-            </div>
-            <p className="mt-4 whitespace-pre-wrap text-[15px] leading-7 text-[#e7ecff]">
-              {latest.pending ? "Looking through your documents…" : latest.answer}
-            </p>
-            {keyPoints(latest).length > 0 && (
-              <div className="mt-4">
-                <p className="text-sm font-medium">Key points</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#d5def5]">
-                  {keyPoints(latest).map((point) => <li key={point}>{point}</li>)}
-                </ul>
+              <p className="mt-4 whitespace-pre-wrap text-[15px] leading-7 text-[#e7ecff]">
+                {latest.pending ? "Looking through your documents…" : compactAnswer(latest.answer)}
+              </p>
+              {keyPoints(latest).length > 0 && (
+                <div className="mt-4">
+                  <p className="text-sm font-medium">Key points</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#d5def5]">
+                    {keyPoints(latest).map((point) => <li key={point}>{point}</li>)}
+                  </ul>
+                </div>
+              )}
+              {latest.citations?.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-sm font-medium">Related documents</p>
+                  <ul className="mt-2 space-y-1 text-sm text-[#c9bfff]">
+                    {[...new Set(latest.citations.map((item) => item.document_name))].map((name) => <li key={name}>{name}</li>)}
+                  </ul>
+                </div>
+              )}
+              {latest.analytics && <Bars title="Monthly revenue" rows={latest.analytics.monthly_trend} labelKey="month" valueKey="revenue" />}
+              <div className="mt-5 flex gap-2 border-t border-[var(--line)] pt-4 text-sm">
+                <button className="rounded-lg border border-[var(--line)] px-3 py-1.5" type="button" onClick={copyAnswer}>
+                  {copied ? "Copied" : "Copy"}
+                </button>
+                <span className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-[var(--muted)]">
+                  {(latest.trace || []).join(" · ")}
+                </span>
               </div>
-            )}
-            {latest.citations?.length > 0 && (
-              <div className="mt-4">
-                <p className="text-sm font-medium">Related documents</p>
-                <ul className="mt-2 space-y-1 text-sm text-[#c9bfff]">
-                  {[...new Set(latest.citations.map((item) => item.document_name))].map((name) => <li key={name}>{name}</li>)}
-                </ul>
-              </div>
-            )}
-            {latest.analytics && <Bars title="Monthly revenue" rows={latest.analytics.monthly_trend} labelKey="month" valueKey="revenue" />}
-            <div className="mt-5 flex gap-2 border-t border-[var(--line)] pt-4 text-sm">
-              <button className="rounded-lg border border-[var(--line)] px-3 py-1.5" type="button" onClick={copyAnswer}>
-                {copied ? "Copied" : "Copy"}
-              </button>
-              <span className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-[var(--muted)]">
-                {(latest.trace || []).join(" · ")}
-              </span>
-            </div>
-          </article>
+            </article>
 
-          <aside className="space-y-3">
+            <div>
+              <p className="text-sm text-[var(--muted)]">Follow-up questions</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {followUps(latest.question).map((item) => (
+                  <button key={item} className="rounded-xl border border-[var(--line)] bg-[#12182c] px-3 py-2 text-sm" type="button" onClick={() => ask(item)}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <aside className="self-start space-y-3 xl:sticky xl:top-0">
             <div className="grid grid-cols-3 gap-2">
               <Stat label="Response" value={latencyLabel(latest.latency_ms)} />
               <Stat label="Sources" value={String(latest.citations?.length || 0)} />
               <Stat label="Evidence" value={latest.pending ? "…" : latest.needsModel ? "Quote" : latest.abstained ? "None" : latest.citations?.length ? "Cited" : "Calc"} />
             </div>
-            <div className="panel p-4">
+            <div className="panel h-fit max-h-[min(70vh,40rem)] overflow-y-auto p-4">
               <div className="flex items-center justify-between">
                 <p className="font-medium">Sources</p>
                 <span className="text-xs text-[var(--muted)]">{latest.citations?.length || 0} used</span>
@@ -219,19 +232,6 @@ export default function Ask() {
               </ol>
             </div>
           </aside>
-        </div>
-      )}
-
-      {latest && (
-        <div className="mt-4">
-          <p className="text-sm text-[var(--muted)]">Follow-up questions</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {followUps(latest.question).map((item) => (
-              <button key={item} className="rounded-xl border border-[var(--line)] bg-[#12182c] px-3 py-2 text-sm" type="button" onClick={() => ask(item)}>
-                {item}
-              </button>
-            ))}
-          </div>
         </div>
       )}
 
@@ -273,6 +273,10 @@ export default function Ask() {
       </div>
     </div>
   );
+}
+
+function compactAnswer(answer) {
+  return String(answer || "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 function matchingSentences(question, excerpts) {
